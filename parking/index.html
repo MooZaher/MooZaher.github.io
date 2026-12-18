@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Truck &amp; Trailer Yard — Parking Dashboard (Demo)</title>
+<style>
+  :root{--green:#2e9e5b;--red:#d64545;--yellow:#e8b931;--blue:#3b7dd8;--grey:#a7adb7;--ink:#1d2433;--muted:#667085;--bg:#f4f6f9;--card:#fff;--line:#e3e7ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#1f3864;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  header h1{font-size:19px;margin:0}
+  header .sync{font-size:12px;opacity:.85}
+  .wrap{padding:18px 24px;display:grid;grid-template-columns:1fr 320px;gap:18px}
+  .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:22px;font-weight:bold;margin-top:4px}
+  .kpi.red .v{color:var(--red)} .kpi.green .v{color:var(--green)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .panel h2{font-size:15px;margin:0 0 10px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .yard{display:flex;flex-direction:column;gap:14px}
+  .row{display:flex;align-items:center;gap:8px}
+  .row .lab{width:54px;font-size:12px;color:var(--muted);font-weight:bold}
+  .spots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;flex:1}
+  .lane{height:16px;background:repeating-linear-gradient(90deg,#d7dbe2 0 18px,transparent 18px 30px);border-radius:3px;margin-left:62px}
+  .spot{height:32px;border-radius:4px;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent}
+  .spot.power::after{content:"⚡";font-size:9px;margin-left:1px}
+  .spot.sel{border-color:#111;box-shadow:0 0 0 2px #fff inset}
+  .paid{background:var(--green)} .overdue{background:var(--red)} .pending{background:var(--yellow);color:#3a2d00}
+  .available{background:var(--blue)} .reserved{background:var(--grey)}
+  .detail .num{font-size:26px;font-weight:bold}
+  .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:bold;color:#fff;margin-top:4px}
+  dl{display:grid;grid-template-columns:120px 1fr;gap:7px 8px;font-size:13px;margin:14px 0 0}
+  dt{color:var(--muted)} dd{margin:0;font-weight:bold}
+  .side{display:flex;flex-direction:column;gap:18px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:normal}
+  .amt{text-align:right}
+  .note{font-size:11px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Truck &amp; Trailer Yard — Parking Dashboard</h1>
+  <div class="sync">QuickBooks synced 09:00 · Google Sheet synced 09:00 · <b>DEMO with sample data</b></div>
+</header>
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="panel">
+    <h2>Yard map (click any spot)</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--green)"></i>Rent paid</span>
+      <span><i class="dot" style="background:var(--red)"></i>Overdue</span>
+      <span><i class="dot" style="background:var(--yellow)"></i>Payment pending</span>
+      <span><i class="dot" style="background:var(--blue)"></i>Available</span>
+      <span><i class="dot" style="background:var(--grey)"></i>Reserved / inactive</span>
+      <span>⚡ Power spot</span>
+    </div>
+    <div class="yard" id="yard"></div>
+  </div>
+  <div class="side">
+    <div class="panel detail" id="detail"></div>
+    <div class="panel">
+      <h2>Overdue accounts</h2>
+      <table id="overdue"></table>
+      <div class="note">Payment status pulled from QuickBooks invoices; spot details from your Google Sheet.</div>
+    </div>
+  </div>
+</div>
+<script>
+  // deterministic sample data
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const companies = ["Northline Freight","Atlantic Haul Co","Maple Transport","Blue Ridge Logistics","Harbour Carriers","Coastal Reefer Ltd","Summit Trucking","Ironwood Express","Bayview Cartage","Fundy Freightways","Granite Road Lines","Seaside Trailers"];
+  const rows = ["A","B","C","D","E","F","G","H","I","J"], spots = [];
+  rows.forEach(r => { for (let i = 1; i <= 20; i++) {
+    const x = rnd(); let status = x < .55 ? "paid" : x < .66 ? "overdue" : x < .74 ? "pending" : x < .93 ? "available" : "reserved";
+    const power = rnd() < .35, trailer = rnd() < .6;
+    const rent = status === "available" || status === "reserved" ? 0 : (trailer ? 325 : 450) + (power ? 75 : 0);
+    const day = 1 + Math.floor(rnd() * 28);
+    spots.push({ id: r + String(i).padStart(2, "0"), status, power, rent,
+      company: rent ? companies[Math.floor(rnd() * companies.length)] : "—",
+      unit: rent ? (trailer ? "53' dry van trailer" : "Tractor (Class 8)") + " · Plate NB " + (100 + Math.floor(rnd() * 899)) : "—",
+      start: rent ? "2026-" + String(1 + Math.floor(rnd() * 10)).padStart(2, "0") + "-" + String(day).padStart(2, "0") : "—",
+      due: rent ? "Dec " + String(day).padStart(2, "0") + ", 2026" : "—",
+      overdueDays: status === "overdue" ? 3 + Math.floor(rnd() * 40) : 0 });
+    const s = spots[spots.length - 1];
+    if (s.overdueDays) { // due date consistent with days overdue (as of Dec 11, 2026)
+      const d = new Date(2026, 11, 11 - s.overdueDays);
+      s.due = d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+    }
+  }});
+  const label = { paid: "Rent paid", overdue: "Overdue", pending: "Payment pending", available: "Available", reserved: "Reserved / inactive" };
+  const color = { paid: "var(--green)", overdue: "var(--red)", pending: "var(--yellow)", available: "var(--blue)", reserved: "var(--grey)" };
+  const $ = s => document.querySelector(s), money = n => "$" + n.toLocaleString();
+
+  const occ = spots.filter(s => s.rent), income = occ.reduce((a, s) => a + s.rent, 0);
+  const paid = spots.filter(s => s.status === "paid").reduce((a, s) => a + s.rent, 0);
+  const unpaid = income - paid;
+  $("#kpis").innerHTML = [
+    ["Total spots", spots.length], ["Occupied", occ.length], ["Available", spots.filter(s => s.status === "available").length],
+    ["Monthly rental income", money(income)], ["Paid this month", money(paid), "green"], ["Unpaid / overdue", money(unpaid), "red"]
+  ].map(([l, v, c]) => `<div class="kpi ${c || ""}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+
+  rows.forEach((r, i) => {
+    const el = document.createElement("div"); el.className = "row";
+    el.innerHTML = `<div class="lab">Row ${r}</div><div class="spots">${spots.filter(s => s.id[0] === r)
+      .map(s => `<div class="spot ${s.status} ${s.power ? "power" : ""}" data-id="${s.id}">${s.id}</div>`).join("")}</div>`;
+    $("#yard").appendChild(el);
+    if (i % 2 === 1 && i < rows.length - 1) { const l = document.createElement("div"); l.className = "lane"; $("#yard").appendChild(l); }
+  });
+
+  function show(id) {
+    const s = spots.find(x => x.id === id);
+    document.querySelectorAll(".spot").forEach(e => e.classList.toggle("sel", e.dataset.id === id));
+    $("#detail").innerHTML = `<h2>Spot details</h2><div class="num">${s.id}${s.power ? " ⚡" : ""}</div>
+      <span class="badge" style="background:${color[s.status]}">${label[s.status]}${s.overdueDays ? " · " + s.overdueDays + " days" : ""}</span>
+      <dl><dt>Customer</dt><dd>${s.company}</dd><dt>Truck / trailer</dt><dd>${s.unit}</dd>
+      <dt>Monthly rent</dt><dd>${s.rent ? money(s.rent) : "—"}</dd><dt>Power</dt><dd>${s.power ? "Yes" : "No"}</dd>
+      <dt>Parking status</dt><dd>${s.rent ? "Occupied" : (s.status==="reserved" ? "Reserved" : "Empty")}</dd><dt>Rental start</dt><dd>${s.start}</dd><dt>Payment due</dt><dd>${s.due}</dd></dl>`;
+  }
+  document.querySelectorAll(".spot").forEach(e => e.onclick = () => show(e.dataset.id));
+  show((spots.find(s => s.status === "overdue") || spots[0]).id);
+
+  $("#overdue").innerHTML = "<tr><th>Spot</th><th>Customer</th><th>Days</th><th class='amt'>Owed</th></tr>" +
+    spots.filter(s => s.status === "overdue").sort((a, b) => b.overdueDays - a.overdueDays).slice(0, 10)
+      .map(s => `<tr><td>${s.id}</td><td>${s.company}</td><td>${s.overdueDays}</td><td class="amt">${money(s.rent)}</td></tr>`).join("");
+</script>
+<div style="text-align:center;font:13px/1.5 system-ui,sans-serif;padding:14px 8px;opacity:.75">Working demo with sample data, built by Mohamed Zaher · <a href="https://www.upwork.com/freelancers/mohamedzaher11" style="color:inherit">Upwork profile</a></div>
+</body>
+</html>
