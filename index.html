@@ -1,179 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calorie Calculator – Embeddable Demo | Mohamed Zaher</title>
-<style>body{margin:0;padding:32px 12px;background:#f3f5f4;font-family:system-ui,sans-serif}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live demos · Mohamed Zaher</title>
+<meta name="description" content="Working demos by Mohamed Zaher: an AI support chatbot, an Airtable inventory database, a parking yard dashboard, a café booking system and executive reports.">
+<style>
+:root{--bg:#0f1720;--card:#16212c;--ink:#eef3f7;--mute:#9fb0bf;--acc:#2fd3a5;--line:#263646}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 16px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--acc);outline:none;transform:translateY(-2px)}
+a.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;background:#0b121a;border-bottom:1px solid var(--line)}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.kind{font-size:12px;font-weight:700;color:var(--acc)}
+a.card b{font-size:16px;line-height:1.3}
+a.card span{color:var(--mute);font-size:14px;line-height:1.45}
+a.card em{margin-top:auto;padding-top:6px;color:var(--acc);font-style:normal;font-weight:600;font-size:14px}
+footer{color:var(--mute);font-size:14px;margin-top:32px}
+footer a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-
-<!-- ===== PASTE-IN EMBED START (everything is scoped under #cc-embed) ===== -->
-<div id="cc-embed">
-<style>
-#cc-embed{--cc-primary:#2f7d5b;--cc-primary-dark:#235f45;--cc-accent:#f2a541;--cc-text:#1f2a26;--cc-muted:#6b7a74;--cc-border:#dfe6e2;--cc-bg:#ffffff;--cc-soft:#eef6f1;--cc-error:#c0392b;
-  font-family:var(--cc-font,"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--cc-text);max-width:560px;margin:0 auto;box-sizing:border-box}
-#cc-embed *{box-sizing:border-box}
-#cc-embed .cc-card{background:var(--cc-bg);border:1px solid var(--cc-border);border-radius:16px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
-#cc-embed h2{margin:0 0 4px;font-size:1.35rem}
-#cc-embed .cc-sub{margin:0 0 20px;color:var(--cc-muted);font-size:.92rem}
-#cc-embed .cc-units{display:flex;background:var(--cc-soft);border-radius:999px;padding:4px;margin-bottom:18px}
-#cc-embed .cc-units button{flex:1;border:0;background:transparent;padding:8px;border-radius:999px;font:inherit;font-weight:600;color:var(--cc-muted);cursor:pointer}
-#cc-embed .cc-units button.cc-on{background:var(--cc-primary);color:#fff}
-#cc-embed .cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#cc-embed .cc-full{grid-column:1/-1}
-#cc-embed label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
-#cc-embed input,#cc-embed select{width:100%;padding:11px 12px;border:1.5px solid var(--cc-border);border-radius:10px;font:inherit;background:#fff;color:var(--cc-text)}
-#cc-embed input:focus,#cc-embed select:focus{outline:none;border-color:var(--cc-primary)}
-#cc-embed .cc-pair{display:flex;gap:8px}
-#cc-embed .cc-seg{display:flex;gap:8px}
-#cc-embed .cc-seg label{flex:1;margin:0;border:1.5px solid var(--cc-border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-weight:600}
-#cc-embed .cc-seg input{display:none}
-#cc-embed .cc-seg input:checked+span{color:var(--cc-primary)}
-#cc-embed .cc-seg label:has(input:checked){border-color:var(--cc-primary);background:var(--cc-soft)}
-#cc-embed .cc-err{color:var(--cc-error);font-size:.78rem;margin-top:4px;min-height:1em}
-#cc-embed .cc-invalid{border-color:var(--cc-error)!important}
-#cc-embed .cc-btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:var(--cc-primary);color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
-#cc-embed .cc-btn:hover{background:var(--cc-primary-dark)}
-#cc-embed .cc-result{display:none;margin-top:20px;padding:18px;border-radius:14px;background:var(--cc-soft)}
-#cc-embed .cc-result.cc-show{display:block}
-#cc-embed .cc-big{font-size:2.2rem;font-weight:800;color:var(--cc-primary);line-height:1}
-#cc-embed .cc-big small{font-size:.95rem;font-weight:600;color:var(--cc-muted)}
-#cc-embed .cc-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-#cc-embed .cc-stat{background:#fff;border-radius:10px;padding:10px;text-align:center}
-#cc-embed .cc-stat b{display:block;font-size:1.05rem}
-#cc-embed .cc-stat span{font-size:.75rem;color:var(--cc-muted)}
-#cc-embed .cc-note{font-size:.75rem;color:var(--cc-muted);margin-top:12px}
-@media (max-width:480px){#cc-embed .cc-grid{grid-template-columns:1fr}#cc-embed .cc-card{padding:18px}#cc-embed .cc-rows{grid-template-columns:1fr 1fr 1fr}}
-</style>
-
-<div class="cc-card">
-  <h2>Daily Calorie Calculator</h2>
-  <p class="cc-sub">Estimate how many calories you need each day.</p>
-
-  <div class="cc-units" role="tablist">
-    <button type="button" class="cc-on" data-unit="metric">Metric (kg, cm)</button>
-    <button type="button" data-unit="imperial">Imperial (lb, ft)</button>
-  </div>
-
-  <form class="cc-form" novalidate>
-    <div class="cc-grid">
-      <div class="cc-full">
-        <label>Sex</label>
-        <div class="cc-seg">
-          <label><input type="radio" name="sex" value="female" checked><span>Female</span></label>
-          <label><input type="radio" name="sex" value="male"><span>Male</span></label>
-        </div>
-      </div>
-      <div>
-        <label for="cc-age">Age (years)</label>
-        <input id="cc-age" name="age" type="number" inputmode="numeric" placeholder="e.g. 32">
-        <div class="cc-err"></div>
-      </div>
-      <div class="cc-m">
-        <label for="cc-wkg">Weight (kg)</label>
-        <input id="cc-wkg" name="wkg" type="number" inputmode="decimal" placeholder="e.g. 68">
-        <div class="cc-err"></div>
-      </div>
-      <div class="cc-i" style="display:none">
-        <label for="cc-wlb">Weight (lb)</label>
-        <input id="cc-wlb" name="wlb" type="number" inputmode="decimal" placeholder="e.g. 150">
-        <div class="cc-err"></div>
-      </div>
-      <div class="cc-m cc-full">
-        <label for="cc-hcm">Height (cm)</label>
-        <input id="cc-hcm" name="hcm" type="number" inputmode="decimal" placeholder="e.g. 168">
-        <div class="cc-err"></div>
-      </div>
-      <div class="cc-i cc-full" style="display:none">
-        <label>Height</label>
-        <div class="cc-pair">
-          <input name="hft" type="number" inputmode="numeric" placeholder="ft">
-          <input name="hin" type="number" inputmode="numeric" placeholder="in">
-        </div>
-        <div class="cc-err"></div>
-      </div>
-      <div class="cc-full">
-        <label for="cc-act">Activity level</label>
-        <select id="cc-act" name="act">
-          <option value="1.2">Sedentary (little or no exercise)</option>
-          <option value="1.375" selected>Lightly active (1–3 days/week)</option>
-          <option value="1.55">Moderately active (3–5 days/week)</option>
-          <option value="1.725">Very active (6–7 days/week)</option>
-          <option value="1.9">Extra active (physical job + training)</option>
-        </select>
-      </div>
-      <div class="cc-full">
-        <label for="cc-goal">Goal</label>
-        <select id="cc-goal" name="goal">
-          <option value="-500">Lose weight (~0.5 kg/week)</option>
-          <option value="0" selected>Maintain weight</option>
-          <option value="300">Gain weight gradually</option>
-        </select>
-      </div>
-    </div>
-    <button class="cc-btn" type="submit">Calculate</button>
-  </form>
-
-  <div class="cc-result" aria-live="polite">
-    <div class="cc-big"><span class="cc-kcal">0</span> <small>kcal / day</small></div>
-    <div class="cc-rows">
-      <div class="cc-stat"><b class="cc-p">0 g</b><span>Protein (30%)</span></div>
-      <div class="cc-stat"><b class="cc-c">0 g</b><span>Carbs (40%)</span></div>
-      <div class="cc-stat"><b class="cc-f">0 g</b><span>Fat (30%)</span></div>
-    </div>
-    <p class="cc-note">BMR <span class="cc-bmr">0</span> kcal (Mifflin-St Jeor). Demo logic only: the final version uses your own formulas. This is a general estimate, not medical advice.</p>
-  </div>
+<main>
+<h1>Live demos</h1>
+<p class="lead">Working examples with sample data. Click any card to try it. The chatbot may take up to a minute to wake up on the first visit.</p>
+<div class="grid">
+ <a class="card" href="https://brightwave-support-demo.onrender.com/"><img src="img/chatbot.jpg" alt="AI support chatbot declining an off-topic question" loading="lazy"><div class="body"><span class="kind">AI chatbot</span><b>AI support chatbot</b><span>Answers only from a store's help centre, cites its source and declines off-topic questions.</span><em>Try it →</em></div></a>
+ <a class="card" href="https://airtable.com/appDWJAIJG3y3TsMT/shrJkGqihbsZYC94y"><img src="img/airtable.svg" alt="Parts inventory table with stock IDs, conditions, prices and certificates" loading="lazy"><div class="body"><span class="kind">Airtable database</span><b>Aviation parts inventory</b><span>Linked tables, stock IDs, certificates, margins and a staff interface.</span><em>Open demo →</em></div></a>
+ <a class="card" href="reports/"><img src="img/reports.jpg" alt="Executive weekly update dashboard for a network modernization program" loading="lazy"><div class="body"><span class="kind">Reporting</span><b>Executive dashboards & reports</b><span>Automated weekly one-page reports and a business case, built from Excel trackers.</span><em>View reports →</em></div></a>
+ <a class="card" href="parking/"><img src="img/parking.jpg" alt="Parking yard dashboard with a colour-coded map of 200 spots" loading="lazy"><div class="body"><span class="kind">Dashboard</span><b>Parking yard dashboard</b><span>200-spot yard: tenants, paid and overdue spots, income totals.</span><em>Open demo →</em></div></a>
+ <a class="card" href="cafe/"><img src="img/cafe.jpg" alt="Café floor plan showing available, reserved and occupied tables" loading="lazy"><div class="body"><span class="kind">Booking system</span><b>Café table booking</b><span>Live floor plan, staff controls, reservations and WhatsApp booking.</span><em>Open demo →</em></div></a>
 </div>
-
-<script>
-(function(){
-  var root=document.getElementById('cc-embed'); if(!root) return;
-  var form=root.querySelector('.cc-form'), unit='metric';
-  function q(s){return root.querySelector(s)}
-  function qa(s){return root.querySelectorAll(s)}
-  qa('.cc-units button').forEach(function(b){
-    b.addEventListener('click',function(){
-      unit=b.getAttribute('data-unit');
-      qa('.cc-units button').forEach(function(x){x.classList.toggle('cc-on',x===b)});
-      qa('.cc-m').forEach(function(e){e.style.display=unit==='metric'?'':'none'});
-      qa('.cc-i').forEach(function(e){e.style.display=unit==='imperial'?'':'none'});
-      clearErrors();
-    });
-  });
-  function clearErrors(){qa('.cc-err').forEach(function(e){e.textContent=''});qa('.cc-invalid').forEach(function(e){e.classList.remove('cc-invalid')})}
-  function fail(input,msg){input.classList.add('cc-invalid');var e=input.closest('div:not(.cc-pair)').querySelector('.cc-err');if(e)e.textContent=msg;return false}
-  function num(name){var v=parseFloat(form.elements[name].value);return isNaN(v)?null:v}
-  function check(name,min,max,msg){var v=num(name);if(v===null||v<min||v>max){fail(form.elements[name],msg);return null}return v}
-  form.addEventListener('submit',function(ev){
-    ev.preventDefault(); clearErrors();
-    var ok=true, age=check('age',15,100,'Enter an age between 15 and 100'), kg, cm;
-    if(age===null) ok=false;
-    if(unit==='metric'){
-      kg=check('wkg',30,300,'Enter a weight between 30 and 300 kg'); cm=check('hcm',120,230,'Enter a height between 120 and 230 cm');
-    }else{
-      var lb=check('wlb',66,660,'Enter a weight between 66 and 660 lb'); kg=lb===null?null:lb*0.453592;
-      var ft=num('hft'), inch=num('hin')||0;
-      if(ft===null||ft<4||ft>7||inch<0||inch>11){fail(form.elements['hft'],'Enter height as feet (4–7) and inches (0–11)');cm=null}
-      else cm=(ft*12+inch)*2.54;
-    }
-    if(kg===null||cm===null) ok=false;
-    if(!ok) return;
-    var male=form.elements['sex'].value==='male';
-    var bmr=10*kg+6.25*cm-5*age+(male?5:-161);
-    var kcal=Math.max(male?1500:1200,Math.round(bmr*parseFloat(form.elements['act'].value)+parseFloat(form.elements['goal'].value)));
-    q('.cc-kcal').textContent=kcal.toLocaleString();
-    q('.cc-bmr').textContent=Math.round(bmr).toLocaleString();
-    q('.cc-p').textContent=Math.round(kcal*.30/4)+' g';
-    q('.cc-c').textContent=Math.round(kcal*.40/4)+' g';
-    q('.cc-f').textContent=Math.round(kcal*.30/9)+' g';
-    q('.cc-result').classList.add('cc-show');
-  });
-})();
-</script>
-</div>
-<!-- ===== PASTE-IN EMBED END ===== -->
-<p style="text-align:center;font-size:13px;color:#6b7a74;margin-top:20px">Working demo with sample data &middot; one self-contained HTML embed, no backend &middot; built by Mohamed Zaher &middot; <a href="https://moozaher.github.io/" style="color:#2f7d5b">more demos</a></p>
-
+<footer>Built by Mohamed Zaher · <a href="https://www.upwork.com/freelancers/mohamedzaher11">Upwork profile</a></footer>
+</main>
 </body>
 </html>
