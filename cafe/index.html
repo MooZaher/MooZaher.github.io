@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Table Availability — Working Demo</title>
+<style>
+  :root{--green:#2f9e57;--red:#d1453b;--amber:#e0a526;--grey:#a8adb5;--ink:#17352a;--muted:#6b7a73;--line:#e6ebe8;--bg:#f6f7f4}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#1d2621}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 26px;background:#fff;border-bottom:1px solid var(--line)}
+  .brand b{font-size:24px;color:var(--ink);letter-spacing:.5px}.brand span{display:block;font-size:12px;color:var(--muted)}
+  .live{font-weight:bold;color:var(--ink)}.live:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:8px}
+  .tabs{display:flex;gap:6px}.tabs button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:bold;color:var(--ink)}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .clock{font-size:12px;color:var(--muted)}
+  .wrap{display:grid;grid-template-columns:230px 1fr 290px;gap:18px;padding:20px 26px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .big{font-size:40px;font-weight:bold;color:var(--ink)} .sub{color:var(--muted);margin-bottom:14px}
+  .leg div{margin:9px 0;font-size:14px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+  .plan{position:relative;height:520px;border:2px solid #2d5a45;border-radius:6px;background:#fbfaf6}
+  .area{position:absolute;border:1px dashed #c9d3cc;border-radius:6px}.area h4{margin:6px 0;text-align:center;font-size:13px;color:#2b3b33}
+  .seat{position:absolute;width:62px;height:54px;border-radius:9px;color:#fff;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 4px #0002;font-size:16px;border:3px solid transparent}
+  .seat small{font-size:9px;font-weight:normal}.seat.sel{border-color:#111}
+  .available{background:var(--green)}.occupied{background:var(--red)}.reserved{background:var(--amber)}.unavailable{background:var(--grey)}
+  .counter{position:absolute;left:14px;bottom:14px;width:150px;height:60px;border:2px solid #d9cdb4;border-radius:0 30px 0 0;font-size:12px;padding:10px;color:#555}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .row .s{text-align:right;font-weight:bold}.row .s small{display:block;font-weight:normal;color:var(--muted)}
+  .note{background:#e8f1ea;border-radius:12px;padding:12px;font-size:13px;color:#2b3b33;margin-top:14px}
+  .wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;padding:9px;border-radius:8px;margin-top:10px;font-weight:bold}
+  .btns button{margin:4px 4px 0 0;padding:7px 10px;border-radius:7px;border:0;color:#fff;font-weight:bold;cursor:pointer}
+  label{font-size:12px;color:var(--muted);display:block;margin-top:10px} input,select{width:100%;padding:7px;border:1px solid var(--line);border-radius:7px}
+  .primary{background:var(--ink);color:#fff;border:0;padding:9px;border-radius:8px;width:100%;margin-top:10px;font-weight:bold;cursor:pointer}
+  .tl{background:#222;border-radius:14px;padding:18px;color:#eee;margin:0 26px 26px}
+  .tl h3{margin:0 0 4px}.tl .grid{position:relative;margin-top:16px}
+  .tl .hours{display:flex;margin-left:60px;font-size:13px;color:#bbb}.tl .hours span{flex:1}
+  .tl .lane{display:flex;align-items:center;height:42px}.tl .lane b{width:60px;font-size:14px}
+  .tl .track{position:relative;flex:1;height:32px;background:#2a302b;border-radius:6px}
+  .bar{position:absolute;top:0;height:32px;border-radius:6px;padding:7px 8px;font-size:13px;white-space:nowrap;overflow:hidden}
+  .ended{background:#5d6b7a}.active{background:#b33a28}.upcoming{background:#a77d22}
+  .now{position:absolute;top:0;bottom:0;border-left:2px dashed #e5534b}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>YOUR CAFÉ</b><span>Coffee &amp; Workstations</span></div>
+  <div class="live">Live Table Availability</div>
+  <div class="tabs"><button id="tCust" class="on">Customer view</button><button id="tStaff">Staff view</button></div>
+  <div class="clock">Demo clock: <b id="clk">14:30</b> · sample data</div>
+</header>
+
+<div class="wrap">
+  <div class="card"><div class="big" id="free"></div><div class="sub">Tables available</div>
+    <div class="leg"><div><i class="dot available"></i>Available</div><div><i class="dot occupied"></i>Occupied (in use)</div>
+    <div><i class="dot reserved"></i>Reserved (booked)</div><div><i class="dot unavailable"></i>Unavailable</div></div>
+    <div id="staffBox" class="hide"><hr><b>Staff controls</b><div id="selName" class="sub" style="margin:6px 0">Click a seat</div>
+      <div class="btns"><button style="background:var(--green)" data-st="available">Available</button><button style="background:var(--red)" data-st="occupied">Occupied</button><button style="background:var(--grey)" data-st="unavailable">Unavailable</button></div>
+      <label>Reserve for (name)</label><input id="rName" value="Walk-in booking">
+      <label>Start</label><input id="rStart" type="time" value="14:30">
+      <label>Duration</label><select id="rDur"><option value="2">2 hours</option><option value="4">4 hours</option><option value="6" selected>6 hours (default)</option></select>
+      <button class="primary" id="rBtn">Add reservation</button>
+      <button class="primary" id="endBtn" style="background:#8a5a1a">End current booking now</button>
+      <button class="primary" id="resetBtn" style="background:#555">Closing reset</button>
+    </div>
+  </div>
+  <div class="card"><div class="plan" id="plan">
+    <div class="area" style="left:10px;top:10px;right:10px;height:130px"><h4>Outdoor Area</h4></div>
+    <div class="area" style="left:10px;top:155px;width:440px;height:250px"><h4>Indoor WFC Area</h4></div>
+    <div class="area" style="left:465px;top:155px;right:10px;height:250px"><h4>Premium Workstation (monitor)</h4></div>
+    <div class="counter">☕ Cashier / Order counter</div>
+  </div></div>
+  <div class="card"><b>Table status</b><div id="list"></div>
+    <div class="note">🕑 <b>Planning a visit?</b> Tables update in real time. Reserved tables are released automatically when the booking ends.</div>
+    <a class="wa" id="wa" href="#" target="_blank">Book a green table on WhatsApp</a>
+  </div>
+</div>
+
+<div class="tl"><h3>Daily reservation schedule</h3><div style="color:#aaa;font-size:13px">Staff timeline · today · sample bookings</div>
+  <div class="grid" id="tl"></div>
+  <div style="font-size:13px;color:#bbb;margin-top:10px"><i class="dot active"></i>Occupied / in progress &nbsp; <i class="dot upcoming"></i>Upcoming &nbsp; <i class="dot ended"></i>Ended</div>
+</div>
+
+<script>
+const NOW = 14*60+30, OPEN = 8*60, CLOSE = 22*60;
+const fmt = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const tables = [
+  {id:"O1",x:60,y:55},{id:"O2",x:200,y:55},{id:"O3",x:340,y:55},{id:"O4",x:480,y:55},
+  {id:"T1",x:40,y:200},{id:"T2",x:140,y:200},{id:"T3",x:240,y:200},{id:"T4",x:340,y:200},
+  {id:"T5",x:40,y:310},{id:"T6",x:140,y:310},{id:"T7",x:240,y:310},{id:"T8",x:340,y:310},
+  {id:"P1",x:500,y:240},{id:"P2",x:600,y:240}];
+const status = {O2:"occupied",T3:"occupied",T7:"occupied",P1:"occupied"};
+let bookings = [
+  {t:"O1",n:"Andi",s:12*60,e:14*60},{t:"O4",n:"Rizky",s:15*60+30,e:21*60},
+  {t:"T5",n:"Putri",s:11*60,e:17*60},{t:"P2",n:"Sarah",s:16*60,e:22*60},
+  {t:"T2",n:"Fajar",s:18*60,e:22*60},{t:"T8",n:"Nadia",s:17*60,e:21*60},
+  {t:"T3",n:"Dimas (walk-in)",s:13*60,e:15*60+30}];
+let sel = null, staff = false;
+
+function state(id){
+  const now = bookings.find(b=>b.t===id && b.s<=NOW && b.e>NOW && !b.walk);
+  if (now && status[id]!=="occupied") return {c:"reserved",txt:"Available from "+fmt(now.e),tag:"From "+fmt(now.e)};
+  if (status[id]==="occupied") return {c:"occupied",txt:"Occupied"};
+  if (status[id]==="unavailable") return {c:"unavailable",txt:"Unavailable"};
+  const next = bookings.filter(b=>b.t===id && b.s>NOW).sort((a,b)=>a.s-b.s)[0];
+  return next ? {c:"available",txt:"Available till "+fmt(next.s),tag:"till "+fmt(next.s)} : {c:"available",txt:"Available"};
+}
+function render(){
+  const plan = document.getElementById("plan");
+  plan.querySelectorAll(".seat").forEach(e=>e.remove());
+  let free = 0, list = "";
+  tables.forEach(t=>{
+    const s = state(t.id); if (s.c==="available") free++;
+    const d = document.createElement("div");
+    d.className = "seat "+s.c+(sel===t.id?" sel":""); d.style.left=t.x+"px"; d.style.top=t.y+"px";
+    d.innerHTML = t.id+(s.tag?"<small>"+s.tag+"</small>":""); d.onclick=()=>{sel=t.id; render();};
+    plan.appendChild(d);
+    const col = {available:"var(--green)",occupied:"var(--red)",reserved:"#b7841a",unavailable:"var(--muted)"}[s.c];
+    const [main, ...rest] = s.txt.split(" from ").length>1 ? ["Reserved", "Available from "+s.txt.split(" from ")[1]] : [s.txt.split(" till ")[0], s.txt.includes("till")?"Free "+s.txt.slice(s.txt.indexOf("till")):""];
+    list += `<div class="row"><span>${t.id}</span><span class="s" style="color:${col}">${main}${rest[0]?"<small>"+rest[0]+"</small>":""}</span></div>`;
+  });
+  document.getElementById("free").textContent = free+" / "+tables.length;
+  document.getElementById("list").innerHTML = list;
+  const g = sel && state(sel).c==="available" ? sel : tables.find(t=>state(t.id).c==="available").id;
+  document.getElementById("wa").href = "https://wa.me/?text="+encodeURIComponent("Hi! I'd like to book table "+g+" today.");
+  document.getElementById("selName").textContent = sel ? "Selected: "+sel+" ("+state(sel).txt+")" : "Click a seat";
+  // timeline 12:00–22:00
+  const a = 12*60, z = 22*60, pct = m => ((Math.max(a,Math.min(z,m))-a)/(z-a)*100)+"%";
+  let h = '<div class="hours">'; for(let m=a;m<z;m+=120) h+="<span>"+fmt(m)+"</span>"; h+="</div>";
+  tables.forEach(t=>{
+    let bars = "";
+    bookings.filter(b=>b.t===t.id).forEach(b=>{
+      const cls = b.e<=NOW?"ended":b.s<=NOW?"active":"upcoming";
+      bars += `<div class="bar ${cls}" style="left:${pct(b.s)};width:calc(${pct(b.e)} - ${pct(b.s)})">${b.n} · ${fmt(b.s)}–${fmt(b.e)}</div>`;
+    });
+    if (status[t.id]==="occupied" && !bookings.some(b=>b.t===t.id&&b.s<=NOW&&b.e>NOW))
+      bars += `<div class="bar active" style="left:${pct(NOW-60)};width:calc(${pct(NOW)} - ${pct(NOW-60)})">In use</div>`;
+    h += `<div class="lane"><b>${t.id}</b><div class="track">${bars}</div></div>`;
+  });
+  h += `<div class="now" style="left:calc(60px + (100% - 60px) * ${(NOW-a)/(z-a)})"></div>`;
+  document.getElementById("tl").innerHTML = h;
+}
+document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ if(!sel) return; status[sel]=b.dataset.st; render(); });
+document.getElementById("rBtn").onclick=()=>{ if(!sel) return; const [hh,mm]=document.getElementById("rStart").value.split(":").map(Number);
+  const s=hh*60+mm; bookings.push({t:sel,n:document.getElementById("rName").value,s,e:Math.min(CLOSE,s+60*document.getElementById("rDur").value)}); render(); };
+document.getElementById("endBtn").onclick=()=>{ if(!sel) return; bookings.forEach(b=>{ if(b.t===sel&&b.s<=NOW&&b.e>NOW) b.e=NOW; }); render(); };
+document.getElementById("resetBtn").onclick=()=>{ for (const k in status) delete status[k]; bookings = bookings.filter(b=>b.e>NOW); render(); };
+document.getElementById("tCust").onclick=()=>{staff=false;document.getElementById("staffBox").classList.add("hide");tCust.classList.add("on");tStaff.classList.remove("on");};
+document.getElementById("tStaff").onclick=()=>{staff=true;document.getElementById("staffBox").classList.remove("hide");tStaff.classList.add("on");tCust.classList.remove("on");};
+render();
+</script>
+<div style="text-align:center;font:13px/1.5 system-ui,sans-serif;padding:14px 8px;opacity:.75">Working demo with sample data, built by Mohamed Zaher · <a href="https://www.upwork.com/freelancers/mohamedzaher11" style="color:inherit">Upwork profile</a></div>
+</body>
+</html>
