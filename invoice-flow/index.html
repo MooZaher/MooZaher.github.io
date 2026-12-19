@@ -1,1 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>n8n invoice automation · Mohamed Zaher</title>
+<meta name="description" content="n8n workflow: invoice emails (PDF or photo) are read by AI, checked for math errors and duplicates, filed in Google Drive, logged in Google Sheets, with Slack alerts for anything that needs review.">
+<style>
+:root{--bg:#0f1720;--card:#16212c;--ink:#eef3f7;--mute:#9fb0bf;--acc:#2fd3a5;--line:#263646}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 16px 40px}
+a{color:var(--acc)}
+.back{font-size:14px;text-decoration:none}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:10px 0 8px}
+p.lead{color:var(--mute);margin:0 0 20px;max-width:780px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.stat b{display:block;font-size:26px;color:var(--acc);line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+h2{font-size:20px;margin:0 0 10px}
+ol{margin:0 0 28px;padding-left:22px;max-width:820px}
+ol li{margin:0 0 6px}
+ol li b{color:var(--ink)}
+ol li span{color:var(--mute)}
+figure{margin:0 0 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figure a{display:block}
+figure img{display:block;width:100%;height:auto;background:#111}
+figcaption{padding:14px 18px 16px}
+figcaption b{display:block;font-size:18px;margin-bottom:4px}
+figcaption span{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← All demos</a>
+<h1>Invoice emails → AI → Google Sheets + Slack (n8n)</h1>
+<p class="lead">An n8n workflow that replaces typing invoices by hand. Suppliers email an invoice as a PDF or a phone photo. AI reads the fields, a code step checks the math and looks for duplicates, the file is saved to Google Drive with a clean name, a row lands in Google Sheets, and Slack alerts the team about anything that needs a human. Tested end to end on 11 fictional invoices. Click any image to open it full size.</p>
 
+<div class="stats">
+ <div class="stat"><b>11</b><span>invoices processed</span></div>
+ <div class="stat"><b>8</b><span>logged as OK</span></div>
+ <div class="stat"><b>3</b><span>flagged: wrong total, wrong tax, duplicate</span></div>
+ <div class="stat"><b>0</b><span>emails processed twice</span></div>
+</div>
+
+<h2>What it does</h2>
+<ol>
+ <li><b>Gmail trigger</b> <span>watches an "invoices" label for new emails with attachments; emails with several invoices are split into one item per file, and signature logos are skipped.</span></li>
+ <li><b>PDF or photo?</b> <span>PDFs have their text extracted; photos and scans are transcribed by OpenAI vision.</span></li>
+ <li><b>AI extraction</b> <span>an OpenAI model fills a fixed JSON schema: vendor, customer, invoice number, dates, currency, line items, subtotal, discount, shipping, tax and total. It copies numbers as printed and never "fixes" them.</span></li>
+ <li><b>Math and duplicate check</b> <span>code (not AI) checks each line, the subtotal, the tax rate and the total to the cent, validates the dates, and compares vendor + invoice number against everything already logged.</span></li>
+ <li><b>Filing</b> <span>the original file is saved to Google Drive as Vendor_Invoice#_Date, and a row with a Drive link and an empty Approved column lands in Google Sheets.</span></li>
+ <li><b>Alerts</b> <span>anything flagged posts to Slack with the exact issue; the email is marked as read only after its row is saved.</span></li>
+ <li><b>Reliability</b> <span>retries on the AI and Drive steps, and a separate error workflow posts the failed step and error message to Slack, so nothing fails silently.</span></li>
+</ol>
+
+<figure><a href="canvas.jpg"><img src="canvas.jpg" alt="n8n workflow canvas: Gmail trigger, PDF or image branch, OpenAI extraction, validation, Google Drive, Google Sheets and Slack" loading="lazy"></a>
+<figcaption><b>The workflow in n8n</b><span>PDF and photo branches meet at the AI extractor; validation, Drive filing and the sheet row follow; Slack alerts only when a human needs to look.</span></figcaption></figure>
+
+<figure><a href="sheet.jpg"><img src="sheet.jpg" alt="Google Sheet Invoice Log with 11 rows, 8 OK and 3 REVIEW with the reason in the Issues column" loading="lazy"></a>
+<figcaption><b>Invoice Log in Google Sheets</b><span>One row per invoice. REVIEW rows say exactly why: a total that doesn't add up, tax that doesn't match the rate, or a possible duplicate.</span></figcaption></figure>
+
+<div class="two">
+<figure><a href="slack.jpg"><img src="slack.jpg" alt="Slack alerts: invoice needs review, with vendor, invoice number, total and the issue" loading="lazy"></a>
+<figcaption><b>Slack review alerts</b><span>The team sees the vendor, invoice number, total and the problem, without opening anything.</span></figcaption></figure>
+<figure><a href="drive.jpg"><img src="drive.jpg" alt="Google Drive Invoices folder with files named by vendor, invoice number and date" loading="lazy"></a>
+<figcaption><b>Clean filing in Google Drive</b><span>Every original saved as Vendor_Invoice#_Date, linked from its sheet row.</span></figcaption></figure>
+</div>
+
+<footer>Built by Mohamed Zaher · n8n Cloud, OpenAI, Gmail, Google Sheets, Google Drive, Slack · <a href="https://www.upwork.com/freelancers/mohamedzaher11">Upwork profile</a></footer>
+</main>
+</body>
+</html>
